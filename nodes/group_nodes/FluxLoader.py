@@ -3,6 +3,19 @@ from comfy_execution.graph import DynamicPrompt
 
 from .Graph import Graph
 
+# Import VAELoader for vae_list access
+VAELoader = nodes.VAELoader
+
+def get_vae_list():
+    """Helper function to get VAE list, handling both staticmethod and classmethod cases"""
+    # Try calling as classmethod first (with class as first argument 's')
+    # This handles the case where vae_list was changed to a classmethod in updated ComfyUI
+    try:
+        return VAELoader.vae_list(VAELoader)
+    except (TypeError, AttributeError):
+        # If that fails, try calling as staticmethod (no arguments)
+        return VAELoader.vae_list()
+
 def safe_get_filename_list(k):
     try:
         return folder_paths.get_filename_list(k)
@@ -410,7 +423,7 @@ class SP_SDLoader:
         inputs = {
             "required": {
                 "ckpt_name": (folder_paths.get_filename_list("checkpoints"),),
-                "vae_name": (["Baked"] + nodes.VAELoader.vae_list(),),
+                "vae_name": (["Baked"] + get_vae_list(),),
                 "lora_name": (["None"] + folder_paths.get_filename_list("loras"),),
                 "lora_strength": (
                     "FLOAT",
@@ -706,7 +719,7 @@ class SP_FluxLoader:
                         "gguf",
                     ],
                 ),
-                "vae_name": (nodes.VAELoader.vae_list(),),
+                "vae_name": (get_vae_list(),),
                 "clip_name1": (self.get_clip_list(),),
                 "clip_name2": (self.get_clip_list(),),
                 "lora_name": (["None"] + folder_paths.get_filename_list("loras"),),
@@ -854,7 +867,7 @@ class SP_HunyuanLoader:
                         "gguf",
                     ],
                 ),
-                "vae_name": (nodes.VAELoader.vae_list(),),
+                "vae_name": (get_vae_list(),),
                 "clip_name1": (self.get_clip_list(),),
                 "clip_name2": (self.get_clip_list(),),
                 "positive": ("STRING", {"multiline": True, "dynamicPrompts": True, "placeholder": "positive"}),
@@ -952,7 +965,7 @@ class SP_ModelLoader:
                         "gguf",
                     ],
                 ),
-                "vae_name": (nodes.VAELoader.vae_list(),),
+                "vae_name": (get_vae_list(),),
                 "clip_name1": (self.get_clip_list(),),
                 "clip_name2": (["None"] + self.get_clip_list(),),
                 "clip_name3": (["None"] + self.get_clip_list(),),
